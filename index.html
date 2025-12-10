@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iPad 靈動支架適用規格小工具</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #fff;
+        }
+
+        .container {
+            max-width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a1a;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        /* 搜尋框樣式優化 */
+        .search-container {
+            position: relative;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            width: 20px;
+            height: 20px;
+            fill: #888;
+            pointer-events: none;
+        }
+
+        #searchBox {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            /* 左邊留白給圖示 */
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+            -webkit-appearance: none;
+        }
+
+        #searchBox:focus {
+            outline: none;
+            border-color: #007aff;
+        }
+
+        /* 清除按鈕 */
+        #clearSearchBtn {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            background-color: #aaa;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        /* 錯誤提示 */
+        .input-error-container {
+            border: 1px solid #f9e2e2;
+            background-color: #fff4f4;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #d9534f;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* 表格樣式 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 15px;
+            table-layout: fixed;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            word-wrap: break-word;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8f8f8;
+            font-weight: bold;
+            color: #555;
+            border-bottom: 3px solid #007aff;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        td code {
+            background-color: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+            color: #444;
+            display: inline-block;
+            margin-right: 5px;
+            margin-bottom: 3px;
+        }
+
+        .highlight {
+            background-color: #ffff00;
+            padding: 0 1px;
+            border-radius: 2px;
+        }
+
+        /* 導購連結 */
+        #buyLinkContainer {
+            display: none;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .buy-btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background-color: #007aff;
+            color: white;
+            text-decoration: none;
+            border-radius: 88px;
+            font-size: 1.1em;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0, 122, 255, 0.3);
+            transition: background 0.3s;
+        }
+
+        .buy-btn:hover {
+            background-color: #005bb5;
+        }
+
+        /* 不適用區塊 */
+        .unsupported-result-container {
+            border: 1px solid #ffc8c8;
+            background-color: #ffebeb;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .unsupported-result-container h3 {
+            color: #d9534f;
+            margin: 0 0 15px 0;
+            border-bottom: 1px solid #ffc8c8;
+            padding-bottom: 10px;
+        }
+
+        /* 完整不適用清單 */
+        .unsupported-container {
+            margin-top: 40px;
+            padding: 30px;
+            background-color: #f7f7f7;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+        }
+
+        .unsupported-card {
+            background: #fff;
+            border: 1px solid #eee;
+            padding: 15px;
+            margin: 5px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            width: calc(33% - 20px);
+            display: inline-block;
+            vertical-align: top;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            th,
+            td {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .unsupported-card {
+                width: 100%;
+                display: block;
+                margin-bottom: 10px;
+            }
+
+            /* 手機版表格寬度優化 */
+            th:nth-child(1),
+            td:nth-child(1) {
+                width: 22%;
+            }
+
+            th:nth-child(2),
+            td:nth-child(2) {
+                width: 14%;
+            }
+
+            th:nth-child(3),
+            td:nth-child(3) {
+                width: 20%;
+            }
+
+            th:nth-child(4),
+            td:nth-child(4) {
+                display: none;
+            }
+
+            /* 手機版隱藏晶片欄位以節省空間 */
+            th:nth-child(5),
+            td:nth-child(5) {
+                width: 14%;
+            }
+
+            th:nth-child(6),
+            td:nth-child(6) {
+                width: 30%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>iPad 靈動支架適用規格小工具</h1>
+
+        <div class="search-container">
+            <svg class="search-icon" viewBox="0 0 24 24">
+                <path
+                    d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+            </svg>
+            <input type="text" id="searchBox" placeholder="請輸入機型號碼（AXXXX，例如A1822）...">
+            <div id="clearSearchBtn">✕</div>
+        </div>
+
+        <div id="inputErrorContainer" class="input-error-container">
+            請僅輸入 **A開頭的四位數字機型號碼** (例如：A1822) 進行查詢。
+        </div>
+
+        <table id="dataTable">
+            <thead>
+                <tr>
+                    <th>規格</th>
+                    <th>顏色</th>
+                    <th>機型</th>
+                    <th>晶片</th>
+                    <th>年份</th>
+                    <th>型號 (AXXXX)</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+
+        <div id="unsupported-search-result"></div>
+
+        <div id="buyLinkContainer">
+            <p id="buyLinkMessage" style="font-weight: bold; margin-bottom: 10px;"></p>
+            <a href="https://www.moft.tw/products/dynamic-folio" target="_blank" class="buy-btn">立即前往選購！</a>
+        </div>
+
+        <div id="unsupported-list" class="unsupported-container">
+            <h2 style="text-align: center; margin-top: 0;">不適用機型清單</h2>
+            <div id="unsupported-models-list-content"></div>
+        </div>
+    </div>
+
+    <script>
+        const data = [
+            { spec: '靈動支架iPad<br>（10-11代）', color: '黑<br>水泥灰/寶石藍', models: [{ model: 'iPad (10 代)', chip: 'A14', year: 2022, modelNumber: 'A2696, A2757, A2777' }, { model: 'iPad (11 代)', chip: 'A16', year: 2025, modelNumber: 'A3354, A3355' }] },
+            { spec: '靈動支架mini<br>（6-7代）', color: '黑<br>水泥灰/寶石藍', models: [{ model: 'iPad mini (6 代)', chip: 'A15', year: 2021, modelNumber: 'A2567, A2568, A2569' }, { model: 'iPad mini (7 代)', chip: 'A17 Pro', year: 2024, modelNumber: 'A2993, A2995' }] },
+            { spec: '靈動支架12.9吋<br>Pro（4-6代） / Air（6-7代）', color: '黑<br>冰霧藍/迷霧灰<br>水泥灰/寶石藍', models: [{ model: 'iPad Pro 12.9 吋 (6 代)', chip: 'M2', year: 2022, modelNumber: 'A2436, A2437, A2764, A2766' }, { model: 'iPad Pro 12.9 吋 (5 代)', chip: 'M1', year: 2021, modelNumber: 'A2378, A2461, A2462' }, { model: 'iPad Pro 12.9 吋 (4 代)', chip: 'A12Z', year: 2020, modelNumber: 'A2229, A2069, A2232' }, { model: 'iPad Air 13 吋 (M2)', chip: 'M2', year: 2024, modelNumber: 'A2898, A2899' }] },
+            { spec: '靈動支架11吋<br>Pro（2-4代） / Air（4-7代）', color: '黑<br>冰霧藍/迷霧灰<br>水泥灰/寶石藍', models: [{ model: 'iPad Pro 11 吋 (4 代)', chip: 'M2', year: 2022, modelNumber: 'A2759, A2761, A2762' }, { model: 'iPad Pro 11 吋 (3 代)', chip: 'M1', year: 2021, modelNumber: 'A2377, A2459, A2460' }, { model: 'iPad Pro 11 吋 (2 代)', chip: 'A12Z', year: 2020, modelNumber: 'A2228, A2068, A2230' }, { model: 'iPad Air (5 代)', chip: 'M1', year: 2022, modelNumber: 'A2588, A2589, A2591' }, { model: 'iPad Air (4 代)', chip: 'A14', year: 2020, modelNumber: 'A2316, A2324, A2072, A2325' }, { model: 'iPad Air 11 吋 (M2)', chip: 'M2', year: 2024, modelNumber: 'A2896, A2897' }] },
+            { spec: '靈動支架13吋Pro<br>（M4）', color: '黑<br>冰霧藍/迷霧灰<br>水泥灰/寶石藍', models: [{ model: 'iPad Pro 13 吋 (M4)', chip: 'M4', year: 2024, modelNumber: 'A2925, A2926, A3007' }] },
+            { spec: '靈動支架11吋Pro<br>（M4）', color: '黑<br>冰霧藍/迷霧灰<br>水泥灰/寶石藍', models: [{ model: 'iPad Pro 11 吋 (M4)', chip: 'M4', year: 2024, modelNumber: 'A2836, A2837' }] }
+        ];
+        const unsupportedModels = [
+            { name: 'iPad Pro 12.9 吋 (1-3代)', year: '2015-2018', modelNumber: 'A1584, A1652, A1670, A1671, A1876, A2014, A1895, A1983' },
+            { name: 'iPad Pro 11 吋 (1 代)', year: 2018, modelNumber: 'A1980, A2013, A1934, A1979' },
+            { name: 'iPad Pro 10.5 / 9.7 吋', year: '2016-2017', modelNumber: 'A1701, A1709, A1673, A1674' },
+            { name: 'iPad Air (1-3 代)', year: '2013-2019', modelNumber: 'A1474, A1475, A1566, A1567, A2152, A2123, A2153' },
+            { name: 'iPad mini (1-5 代)', year: '2012-2019', modelNumber: 'A1432, A1454, A1489, A1490, A1599, A1600, A1538, A1550, A2133, A2124' },
+            { name: 'iPad (1-9 代)', year: '2010-2021', modelNumber: 'A1219, A1395, A1416, A1458, A1822, A1893, A2197, A2270, A2602' }
+        ];
+
+        const searchBox = document.getElementById('searchBox');
+        const tableBody = document.querySelector('#dataTable tbody');
+        const buyLinkContainer = document.getElementById('buyLinkContainer');
+        const buyLinkMessage = document.getElementById('buyLinkMessage');
+
+        function highlight(text, query) {
+            if (!query) return text;
+            return text.replace(new RegExp(`(${query})`, 'gi'), '<span class="highlight">$1</span>');
+        }
+
+        function renderTable(filter = '') {
+            const query = filter.toUpperCase();
+            document.getElementById('clearSearchBtn').style.display = query ? 'flex' : 'none';
+
+            // 檢查格式
+            if (query && !/^A\d{4}$/.test(query)) {
+                document.getElementById('inputErrorContainer').style.display = 'block';
+                document.getElementById('dataTable').style.display = 'none';
+                document.getElementById('unsupported-list').style.display = 'none';
+                buyLinkContainer.style.display = 'none';
+                return;
+            }
+            document.getElementById('inputErrorContainer').style.display = 'none';
+
+            // 搜尋邏輯
+            let hasResult = false;
+            let html = '';
+
+            // 1. 檢查不適用
+            const badMatch = unsupportedModels.find(m => m.modelNumber.includes(query));
+            if (query && badMatch) {
+                document.getElementById('unsupported-search-result').innerHTML = `
+                <div class="unsupported-result-container">
+                    <h3>❌ 此裝置不適用</h3>
+                    <p>機型：${badMatch.name} (${badMatch.year})<br>型號：${highlight(badMatch.modelNumber, query)}</p>
+                </div>`;
+                document.getElementById('dataTable').style.display = 'none';
+                document.getElementById('unsupported-list').style.display = 'none';
+                buyLinkContainer.style.display = 'none';
+                return;
+            } else {
+                document.getElementById('unsupported-search-result').innerHTML = '';
+            }
+
+            // 2. 檢查適用
+            data.forEach(item => {
+                const matches = item.models.filter(m => !query || m.modelNumber.includes(query));
+                if (matches.length > 0) {
+                    hasResult = true;
+                    const rowSpan = matches.length;
+                    matches.forEach((m, idx) => {
+                        html += `<tr>`;
+                        if (idx === 0) {
+                            html += `<td rowspan="${rowSpan}">${item.spec}</td><td rowspan="${rowSpan}">${item.color}</td>`;
+                        }
+                        html += `<td>${m.model}</td><td class="mobile-hide">${m.chip}</td><td>${m.year}</td><td>${highlight(m.modelNumber, query)}</td></tr>`;
+                    });
+                }
+            });
+
+            tableBody.innerHTML = html;
+            document.getElementById('dataTable').style.display = hasResult ? 'table' : 'none';
+
+            if (hasResult) {
+                buyLinkMessage.textContent = query ? '🎉 恭喜！此機型適用「靈動支架」！' : '👇 請輸入型號查詢，或參考下方列表';
+                buyLinkContainer.style.display = 'block';
+                document.getElementById('unsupported-list').style.display = 'none';
+            } else if (query) {
+                tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:20px;">找不到此型號，請確認輸入是否正確 (例: A1234)</td></tr>';
+                document.getElementById('dataTable').style.display = 'table';
+                document.getElementById('unsupported-list').style.display = 'block';
+            } else {
+                // 初始狀態
+                renderTable('');
+                document.getElementById('unsupported-list').style.display = 'block';
+                return;
+            }
+        }
+
+        // 渲染不適用列表
+        const badList = document.getElementById('unsupported-models-list-content');
+        unsupportedModels.forEach(m => {
+            badList.innerHTML += `<div class="unsupported-card"><strong>${m.name}</strong><br><small>${m.year}</small><br><span style="color:#666;font-size:12px">${m.modelNumber}</span></div>`;
+        });
+
+        searchBox.addEventListener('input', (e) => renderTable(e.target.value.trim()));
+        document.getElementById('clearSearchBtn').addEventListener('click', () => {
+            searchBox.value = '';
+            renderTable('');
+        });
+
+        // 初始執行
+        renderTable('');
+    </script>
+</body>
+
+</html>
